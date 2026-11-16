@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using System.Text.Json;
+using System.Linq;
 
 public static class SetsAndMaps
 {
@@ -22,7 +24,32 @@ public static class SetsAndMaps
     public static string[] FindPairs(string[] words)
     {
         // TODO Problem 1 - ADD YOUR CODE HERE
-        return [];
+        // Add code here.
+        HashSet<string> wordSet =  new HashSet<string>(words);
+        HashSet<string> pairs = new HashSet<string>();
+
+        foreach(string word in wordSet)
+        {
+            // reverse the two characters
+            string reversedWord =  new string(new[] {word[1], word[0]});
+
+            // check if the reversed word exists
+            if (word != reversedWord && wordSet.Contains(reversedWord))
+            {
+                // create a consistent order for the pair
+                string pair;
+
+                if (string.CompareOrdinal(word, reversedWord) < 0)
+                    pair = word + " & " + reversedWord;
+                else
+                    pair = reversedWord + " & " + word;
+                
+
+                pairs.Add(pair);                
+            }
+        }
+     
+        return System.Linq.Enumerable.ToArray(pairs);
     }
 
     /// <summary>
@@ -43,6 +70,11 @@ public static class SetsAndMaps
         {
             var fields = line.Split(",");
             // TODO Problem 2 - ADD YOUR CODE HERE
+
+            if (!degrees.ContainsKey(fields[3]))
+                degrees.Add(fields[3],1);
+            else
+                degrees[fields[3]]++;
         }
 
         return degrees;
@@ -67,7 +99,37 @@ public static class SetsAndMaps
     public static bool IsAnagram(string word1, string word2)
     {
         // TODO Problem 3 - ADD YOUR CODE HERE
-        return false;
+
+        int[] frequencies = new int[char.MaxValue + 1];
+        int remaining = 0; 
+
+        // count frequencies for word1
+        foreach (char c in word1)
+        {
+            if (char.IsWhiteSpace(c))
+                continue;
+
+            char letter = char.ToUpperInvariant(c);
+
+            frequencies[letter]++;
+            remaining++;
+        }
+
+        foreach (char c in word2)
+        {
+            if (char.IsWhiteSpace(c))
+                continue;
+
+            char letter = char.ToUpperInvariant(c);
+
+            if (frequencies[letter] == 0)
+                return false;
+
+            frequencies[letter]--;
+            remaining--;
+        }
+
+        return remaining == 0;
     }
 
     /// <summary>
@@ -100,7 +162,16 @@ public static class SetsAndMaps
         // 1. Add code in FeatureCollection.cs to describe the JSON using classes and properties 
         // on those classes so that the call to Deserialize above works properly.
         // 2. Add code below to create a string out each place a earthquake has happened today and its magitude.
+        var summaries = new List<string>();
+
+        foreach (var feature in featureCollection.Features)
+        {
+            string place = feature.Properties.Place;
+            double magnitude = feature.Properties.Mag;
+
+            summaries.Add($"place {place} - Mag {magnitude}");
+        }
         // 3. Return an array of these string descriptions.
-        return [];
+        return summaries.ToArray();
     }
 }
